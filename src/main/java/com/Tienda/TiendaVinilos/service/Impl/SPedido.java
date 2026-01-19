@@ -67,16 +67,12 @@ public class SPedido implements PedidoServiceImpl {
                 );
     }
 
-
     @Override
     public Pedido actualizarPedido(Long id, Pedido pedidoActualizado) {
-
         Pedido pedidoExistente = consultarPedidoPorId(id);
-
         pedidoExistente.setEstado(pedidoActualizado.getEstado());
         pedidoExistente.setMetodoPago(pedidoActualizado.getMetodoPago());
         pedidoExistente.setTotal(pedidoActualizado.getTotal());
-
         return pedidoRepository.save(pedidoExistente);
     }
 
@@ -90,16 +86,13 @@ public class SPedido implements PedidoServiceImpl {
 
     @Transactional
     public Pedido cambiarEstado(Long pedidoId, EstadoPedido nuevoEstado) {
-
         Pedido pedido = consultarPedidoPorId(pedidoId);
-
         if (!esTransicionValida(pedido.getEstado(), nuevoEstado)) {
             throw new RuntimeException(
                     "No se puede cambiar el estado de " +
                             pedido.getEstado() + " a " + nuevoEstado
             );
         }
-
         pedido.setEstado(nuevoEstado);
         return pedido;
     }
@@ -117,13 +110,11 @@ public class SPedido implements PedidoServiceImpl {
     @Override
     @Transactional
     public Pedido checkout(CheckoutRequest request) {
-
         if (request.getItems() == null || request.getItems().isEmpty()) {
             throw new RuntimeException("El carrito está vacío");
         }
 
-        Cliente cliente =
-                clienteService.consultarClientePorId(request.getClienteId());
+        Cliente cliente = clienteService.consultarClientePorId(request.getClienteId());
 
         Pedido pedido = new Pedido();
         pedido.setCliente(cliente);
@@ -134,7 +125,6 @@ public class SPedido implements PedidoServiceImpl {
         BigDecimal total = BigDecimal.ZERO;
 
         for (CheckoutItem item : request.getItems()) {
-
             Vinilo vinilo = viniloRepository.findById(item.getViniloId())
                     .orElseThrow(() -> new RuntimeException("Vinilo no encontrado"));
 
@@ -163,11 +153,8 @@ public class SPedido implements PedidoServiceImpl {
         return pedidoRepository.save(pedido);
     }
 
-
     private PedidoResponseDTO mapToResponse(Pedido pedido) {
-
         Cliente cliente = pedido.getCliente();
-
         ClienteResponseDTO clienteDTO = new ClienteResponseDTO();
         clienteDTO.setClienteId(cliente.getClienteId());
         clienteDTO.setNombre(cliente.getNombre());

@@ -92,9 +92,7 @@ public class Pedido {
         this.metodoPago = metodoPago;
     }
 
-    public BigDecimal getTotal() {
-        return total;
-    }
+    public BigDecimal getTotal() {return total;}
 
     public void setTotal(BigDecimal total) {
         this.total = total;

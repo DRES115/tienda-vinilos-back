@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
@@ -24,11 +25,16 @@ public class Vinilo {
     @Column(name = "STOCK", nullable = false)
     private Integer stock;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @Column(name = "IMAGEN", length = 255)
+    private String imagen;
+
+    /* ===================== RELACIONES ===================== */
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ARTISTA_ID", nullable = false)
     private Artista artista;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "GENERO_ID", nullable = false)
     private Genero genero;
 
@@ -36,18 +42,21 @@ public class Vinilo {
     @OneToMany(mappedBy = "vinilo", fetch = FetchType.LAZY)
     private List<DetallePedido> detalles = new ArrayList<>();
 
+    /* ===================== CONSTRUCTORES ===================== */
+
     public Vinilo() {}
 
-    // Constructor eliminado de validación para permitir POST con JSON
-    public Vinilo(String titulo, BigDecimal precio, Integer stock, Artista artista, Genero genero) {
+    public Vinilo(String titulo, BigDecimal precio, Integer stock, String imagen, Artista artista, Genero genero) {
         this.titulo = titulo;
         this.precio = precio;
         this.stock = stock;
+        this.imagen = imagen;
         this.artista = artista;
         this.genero = genero;
     }
 
-    // Mantengo tu método sin tocarlo (por si lo usas en el servicio)
+    /* ===================== VALIDACIÓN ===================== */
+
     private void validarCampos(String titulo, BigDecimal precio, Integer stock) {
         if (titulo == null || titulo.trim().isEmpty()) {
             throw new IllegalArgumentException("El título no puede estar vacío");
@@ -55,47 +64,77 @@ public class Vinilo {
         if (titulo.length() > 150) {
             throw new IllegalArgumentException("El título no debe superar 150 caracteres");
         }
-
-        if (precio == null) {
-            throw new IllegalArgumentException("El precio no puede ser nulo");
+        if (precio == null || precio.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("El precio debe ser mayor o igual a 0");
         }
-        if (precio.compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("El precio debe ser mayor o igual a 0.0");
-        }
-
-        if (stock == null) {
-            throw new IllegalArgumentException("El stock no puede ser nulo");
-        }
-        if (stock < 0) {
+        if (stock == null || stock < 0) {
             throw new IllegalArgumentException("El stock debe ser mayor o igual a 0");
         }
     }
 
-    // Getters y setters (YA SIN validaciones)
-    public Integer getViniloId() { return viniloId; }
-    public void setViniloId(Integer viniloId) { this.viniloId = viniloId; }
+    /* ===================== GETTERS & SETTERS ===================== */
 
-    public String getTitulo() { return titulo; }
+    public Integer getViniloId() {
+        return viniloId;
+    }
+
+    public void setViniloId(Integer viniloId) {
+        this.viniloId = viniloId;
+    }
+
+    public String getTitulo() {
+        return titulo;
+    }
+
     public void setTitulo(String titulo) {
         this.titulo = titulo;
     }
 
-    public BigDecimal getPrecio() { return precio; }
+    public BigDecimal getPrecio() {
+        return precio;
+    }
+
     public void setPrecio(BigDecimal precio) {
         this.precio = precio;
     }
 
-    public Integer getStock() { return stock; }
+    public Integer getStock() {
+        return stock;
+    }
+
     public void setStock(Integer stock) {
         this.stock = stock;
     }
 
-    public Artista getArtista() { return artista; }
-    public void setArtista(Artista artista) { this.artista = artista; }
+    public String getImagen() {
+        return imagen;
+    }
 
-    public Genero getGenero() { return genero; }
-    public void setGenero(Genero genero) { this.genero = genero; }
+    public void setImagen(String imagen) {
+        this.imagen = imagen;
+    }
 
-    public List<DetallePedido> getDetalles() { return detalles; }
-    public void setDetalles(List<DetallePedido> detalles) { this.detalles = detalles; }
+    public Artista getArtista() {
+        return artista;
+    }
+
+    public void setArtista(Artista artista) {
+        this.artista = artista;
+    }
+
+    public Genero getGenero() {
+        return genero;
+    }
+
+    public void setGenero(Genero genero) {
+        this.genero = genero;
+    }
+
+    public List<DetallePedido> getDetalles() {
+        return detalles;
+    }
+
+    public void setDetalles(List<DetallePedido> detalles) {
+        this.detalles = detalles;
+    }
 }

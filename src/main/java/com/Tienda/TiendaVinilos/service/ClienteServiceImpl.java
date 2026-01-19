@@ -7,6 +7,8 @@ import java.util.List;
 
 public interface ClienteServiceImpl {
 
+    Cliente autenticarCliente(String email, String password);
+
     Cliente adicionarCliente(Cliente cliente);
 
     List<Cliente> consultarClientes();
@@ -29,6 +31,7 @@ public interface ClienteServiceImpl {
 
     Cliente actualizarStatus(Long id, String status);
 
+    Cliente buscarPorEmail(String email);
 
     void eliminarCliente(Long id);
 

@@ -3,6 +3,7 @@ package com.Tienda.TiendaVinilos.controller;
 import com.Tienda.TiendaVinilos.dto.ClienteAdminDTO;
 import com.Tienda.TiendaVinilos.model.Cliente;
 import com.Tienda.TiendaVinilos.service.ClienteServiceImpl;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -19,9 +20,7 @@ public class CCliente {
         this.clienteService = clienteService;
     }
 
-    /* ======================================================
-       CLIENTE
-       ====================================================== */
+
 
     // 🔐 CLIENTE ve SU propio perfil (por email del JWT)
     @PreAuthorize("hasRole('CLIENTE')")
@@ -63,4 +62,15 @@ public class CCliente {
     public void eliminarCliente(@PathVariable Long id) {
         clienteService.eliminarCliente(id);
     }
+
+    @PreAuthorize("hasRole('CLIENTE')")
+    @GetMapping("/me")
+    public ResponseEntity<Cliente> getClienteAutenticado(Authentication auth) {
+
+        String email = auth.getName();
+        Cliente cliente = clienteService.buscarPorEmail(email);
+
+        return ResponseEntity.ok(cliente);
+    }
+
 }

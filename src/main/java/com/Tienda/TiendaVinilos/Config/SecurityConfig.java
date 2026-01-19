@@ -9,6 +9,11 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -24,28 +29,32 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-        return http
-                // 🔒 CSRF OFF (API REST)
+        http
+                // ✅ CORS usando el bean definido abajo
+                .cors(cors -> {
+                })
+
+                // ✅ JWT → CSRF OFF
                 .csrf(csrf -> csrf.disable())
 
-                // 🧠 STATELESS
+                // ✅ API stateless
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
+                // ✅ Autorización
                 .authorizeHttpRequests(auth -> auth
 
-                        // 🌐 CORS / PREFLIGHT
+                        // 🔓 Preflight
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                        // 🔓 AUTH + ERROR
+                        // 🔓 Auth
                         .requestMatchers("/auth/**", "/error").permitAll()
 
-                        // 🛒 CHECKOUT (SOLO CLIENTE)
+                        // 🛒 PEDIDOS
                         .requestMatchers(HttpMethod.POST, "/pedido/checkout")
                         .hasAuthority("ROLE_CLIENTE")
 
-                        // 📦 PEDIDOS
                         .requestMatchers(HttpMethod.GET, "/pedido/**")
                         .hasAnyAuthority("ROLE_CLIENTE", "ROLE_ADMIN")
 
@@ -56,27 +65,35 @@ public class SecurityConfig {
                         .hasAuthority("ROLE_ADMIN")
 
                         // 👤 CLIENTE
-                        .requestMatchers("/CLIENTE/**")
+                        .requestMatchers("/cliente/**")
                         .hasAuthority("ROLE_CLIENTE")
 
-                        // 👑 ADMIN
-                        .requestMatchers("/ADMIN/**")
+                        // 🛠️ ADMIN
+                        .requestMatchers("/admin/**")
                         .hasAuthority("ROLE_ADMIN")
 
-                        // 🔐 TODO LO DEMÁS
+                        // 🎵 CATÁLOGO PÚBLICO
+                        .requestMatchers(HttpMethod.GET, "/vinilo/**", "/vinilos/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/artistas/**").permitAll()
+
+                        // 🛠️ ARTISTAS ADMIN
+                        .requestMatchers("/artistas/**")
+                        .hasAuthority("ROLE_ADMIN")
+
+                        // 🔒 Todo lo demás protegido
                         .anyRequest().authenticated()
                 )
 
-                // ❌ DESACTIVAMOS MÉTODOS CLÁSICOS
+                // ❌ No login form ni basic
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable())
 
-                // 🔥 JWT FILTER
+                // ✅ Filtro JWT
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
-                )
+                );
 
-                .build();
+        return http.build();
     }
 }

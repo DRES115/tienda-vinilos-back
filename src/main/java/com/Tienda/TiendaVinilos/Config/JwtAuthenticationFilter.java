@@ -26,12 +26,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getServletPath();
 
-        boolean skip =
-                path.equals("/auth/login") ||
-                        path.equals("/auth/register") ||
-                        path.equals("/auth/logout");
+        String path = request.getRequestURI();
+
+        boolean skip = path.startsWith("/auth/");
 
         if (skip) {
             System.out.println("⏭️ JWT FILTER SKIPPED → " + path);
@@ -48,21 +46,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
 
         System.out.println("🔥 JWT FILTER EJECUTADO → "
-                + request.getMethod() + " " + request.getServletPath());
+                + request.getMethod() + " " + request.getRequestURI());
 
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
 
         if (header == null || !header.startsWith("Bearer ")) {
-            System.out.println("❌ JWT FILTER → No Authorization Bearer");
             filterChain.doFilter(request, response);
             return;
         }
 
         String token = header.substring(7);
-        System.out.println("🔑 JWT TOKEN RECIBIDO");
 
         if (!jwtUtil.validarToken(token)) {
-            System.out.println("❌ JWT FILTER → Token inválido");
             SecurityContextHolder.clearContext();
             filterChain.doFilter(request, response);
             return;
@@ -72,7 +67,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String role = jwtUtil.getRoleFromToken(token);
 
         if (email == null || role == null) {
-            System.out.println("❌ JWT FILTER → Email o role nulos");
             SecurityContextHolder.clearContext();
             filterChain.doFilter(request, response);
             return;
@@ -81,8 +75,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String authority = role.startsWith("ROLE_")
                 ? role
                 : "ROLE_" + role;
-
-        System.out.println("✅ AUTH SET → email=" + email + " authority=" + authority);
 
         UsernamePasswordAuthenticationToken authentication =
                 new UsernamePasswordAuthenticationToken(

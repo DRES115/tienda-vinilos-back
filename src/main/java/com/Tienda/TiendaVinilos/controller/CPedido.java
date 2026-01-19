@@ -77,9 +77,7 @@ public class CPedido {
     }
 
     private PedidoResponseDTO toResponse(Pedido pedido) {
-
         Cliente cliente = pedido.getCliente();
-
         ClienteResponseDTO clienteDTO = new ClienteResponseDTO();
         clienteDTO.setClienteId(cliente.getClienteId());
         clienteDTO.setNombre(cliente.getNombre());
